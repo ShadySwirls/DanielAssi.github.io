@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Daniel Assi — Aerospace Engineering Portfolio</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@500;600;700;800&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy: #0A1F33;
+    --panel: #10293F;
+    --panel-edge: #1E3C58;
+    --vellum: #EDE7D9;
+    --vellum-edge: #D8CFB8;
+    --cyan: #6FD6E0;
+    --amber: #E8A33D;
+    --graphite: #1B2027;
+    --fog: #F5F7F5;
+    --fog-dim: #A9BBC9;
+  }
+  *{ box-sizing: border-box; }
+  html{ scroll-behavior: smooth; }
+  body{
+    margin:0;
+    background: var(--navy);
+    color: var(--fog);
+    font-family: 'IBM Plex Sans', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1,h2,h3,.display{
+    font-family: 'Big Shoulders Display', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+    font-weight: 700;
+    margin: 0;
+  }
+  .mono{ font-family: 'IBM Plex Mono', monospace; }
+  a{ color: var(--cyan); }
+  img{ max-width:100%; display:block; }
+
+  /* ---------- Altitude tape (signature scroll element) ---------- */
+  #tape{
+    position: fixed;
+    left: 0; top: 0; bottom: 0;
+    width: 34px;
+    z-index: 50;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    background: linear-gradient(180deg, rgba(10,31,51,0.95), rgba(10,31,51,0.75));
+    border-right: 1px solid var(--panel-edge);
+  }
+  #tape .rail{
+    position: relative;
+    flex: 1;
+    width: 1px;
+    background: var(--panel-edge);
+    margin: 28px 0;
+  }
+  #tape .fill{
+    position: absolute;
+    left: 0; top:0; width: 100%;
+    background: var(--cyan);
+    height: 0%;
+  }
+  #tape .marker{
+    position: absolute;
+    left: 50%;
+    top: 0%;
+    transform: translate(-50%,-50%);
+    width: 14px; height: 14px;
+    color: var(--amber);
+  }
+  #tape .label{
+    font-size: 9px;
+    letter-spacing: 0.12em;
+    color: var(--fog-dim);
+    writing-mode: vertical-rl;
+    text-orientation: mixed;
+  }
+  @media (max-width: 780px){ #tape{ display:none; } }
+
+  /* ---------- Nav ---------- */
+  nav{
+    position: sticky; top:0; z-index: 40;
+    display:flex; align-items:center; justify-content: space-between;
+    padding: 14px 28px 14px 50px;
+    background: rgba(10,31,51,0.88);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--panel-edge);
+  }
+  .navwrap{ margin-left: 34px; }
+  @media (max-width: 780px){ .navwrap{ margin-left:0; } nav{ padding-left: 18px; } }
+  .brand{
+    font-family:'Big Shoulders Display', sans-serif;
+    font-weight:800; font-size: 22px; letter-spacing: 0.03em;
+    color: var(--fog);
+  }
+  .brand span{ color: var(--amber); }
+  .navlinks{
+    display:flex; gap: 22px; overflow-x:auto;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px; letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+  .navlinks a{ color: var(--fog-dim); text-decoration:none; white-space:nowrap; }
+  .navlinks a:hover{ color: var(--cyan); }
+
+  /* ---------- Hero ---------- */
+  header.hero{
+    margin-left: 34px;
+    padding: 110px 8vw 90px;
+    position: relative;
+    overflow: hidden;
+    border-bottom: 1px solid var(--panel-edge);
+  }
+  @media (max-width: 780px){ header.hero{ margin-left:0; padding: 80px 6vw 70px; } }
+  .horizon{
+    position:absolute; left:0; right:0; top: 52%;
+    height:1px; background: linear-gradient(90deg, transparent, var(--cyan) 20%, var(--cyan) 80%, transparent);
+    opacity: 0.4;
+  }
+  .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    color: var(--amber);
+    font-size: 13px;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  h1.title{
+    font-size: clamp(52px, 9vw, 118px);
+    line-height: 0.92;
+    color: var(--fog);
+  }
+  h1.title span{ color: var(--cyan); }
+  .hero-sub{
+    max-width: 640px;
+    margin-top: 26px;
+    font-size: 18px;
+    line-height: 1.6;
+    color: var(--fog-dim);
+  }
+  .hero-tags{
+    margin-top: 34px;
+    display:flex; flex-wrap:wrap; gap: 10px;
+  }
+  .tag{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.05em;
+    padding: 7px 12px;
+    border: 1px solid var(--panel-edge);
+    color: var(--fog-dim);
+    text-transform: uppercase;
+  }
+  .hero-contact{
+    margin-top: 40px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 13px;
+  }
+  .hero-contact a{ color: var(--cyan); text-decoration:none; border-bottom: 1px dotted var(--cyan); }
+
+  /* ---------- Section shell ---------- */
+  section.course{ margin-left: 34px; }
+  @media (max-width: 780px){ section.course{ margin-left:0; } }
+  .course-head{
+    padding: 70px 8vw 30px;
+    display:flex; align-items:flex-end; gap: 24px; flex-wrap:wrap;
+  }
+  .course-num{
+    font-size: 96px;
+    line-height: 0.8;
+    color: var(--panel-edge);
+    font-weight:800;
+  }
+  .course-titles{ flex:1; min-width: 240px; }
+  .course-titles h2{ font-size: clamp(28px,4vw,44px); color: var(--fog); }
+  .course-titles .subtitle{
+    font-family:'IBM Plex Mono', monospace;
+    color: var(--amber);
+    font-size: 13px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-top: 6px;
+  }
+  .course-intro{
+    max-width: 760px;
+    padding: 0 8vw 30px;
+    color: var(--fog-dim);
+    line-height: 1.7;
+    font-size: 15.5px;
+  }
+
+  /* ---------- Log entry (project card) ---------- */
+  .log{
+    background: var(--vellum);
+    color: var(--graphite);
+    margin: 0 0 2px;
+    padding: 40px 8vw;
+    border-top: 1px solid var(--vellum-edge);
+  }
+  .log-inner{ max-width: 980px; }
+  .log-meta{
+    display:flex; flex-wrap:wrap; gap: 8px 18px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: #6B6350;
+    margin-bottom: 10px;
+  }
+  .log h3{
+    color: var(--graphite);
+    font-size: clamp(24px, 3vw, 32px);
+    margin-bottom: 6px;
+  }
+  .log .people{
+    font-style: italic;
+    font-family: 'IBM Plex Sans', sans-serif;
+    color: #4A4638;
+    margin-bottom: 22px;
+    font-size: 14.5px;
+  }
+  .log .block{ margin-bottom: 16px; }
+  .log .block .k{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--amber-dark, #9C6A17);
+    display:block;
+    margin-bottom: 4px;
+  }
+  .log .block p{
+    margin:0; line-height: 1.65; font-size: 15px; color: #2B2A24;
+  }
+  .attachments{
+    margin-top: 22px;
+    display:flex; flex-wrap:wrap; gap:10px;
+  }
+  .chip{
+    display:inline-flex; align-items:center; gap:7px;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px;
+    padding: 7px 11px;
+    background: #E2DAC4;
+    border: 1px solid var(--vellum-edge);
+    color: #4A4638;
+    text-decoration:none;
+  }
+  .chip.link{ background:#0A1F33; color: var(--cyan); border-color:#0A1F33; }
+  .chip svg{ width:13px; height:13px; flex-shrink:0; }
+  .filmstrip{
+    margin-top: 24px;
+    display:grid;
+    grid-template-columns: repeat(auto-fill,minmax(220px,1fr));
+    gap: 10px;
+  }
+  .filmstrip img{
+    width:100%; height: 150px; object-fit: cover;
+    border: 1px solid var(--vellum-edge);
+  }
+
+  /* ---------- About / footer ---------- */
+  .about{
+    margin-left:34px;
+    padding: 70px 8vw;
+    max-width: 820px;
+    color: var(--fog-dim);
+    line-height: 1.75;
+    font-size: 16px;
+    border-bottom: 1px solid var(--panel-edge);
+  }
+  @media (max-width:780px){ .about{ margin-left:0; } }
+  .about h2{ color: var(--fog); font-size: 34px; margin-bottom: 20px; }
+
+  /* ---------- Record / dossier ---------- */
+  .dossier{
+    margin-left:34px;
+    padding: 70px 8vw 80px;
+    border-bottom: 1px solid var(--panel-edge);
+  }
+  @media (max-width:780px){ .dossier{ margin-left:0; } }
+  .dossier-head{ display:flex; align-items:flex-end; gap:24px; flex-wrap:wrap; margin-bottom: 40px; }
+  .dossier-head .course-num{ font-size:96px; line-height:0.8; color: var(--panel-edge); font-weight:800; }
+  .dossier-head h2{ font-size: clamp(28px,4vw,44px); color: var(--fog); }
+  .dossier-head .subtitle{
+    font-family:'IBM Plex Mono', monospace; color: var(--amber);
+    font-size: 13px; letter-spacing: 0.1em; text-transform: uppercase; margin-top:6px;
+  }
+  .dgroup{ margin-bottom: 46px; }
+  .dgroup > .dlabel{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase;
+    color: var(--cyan);
+    border-bottom: 1px solid var(--panel-edge);
+    padding-bottom: 10px; margin-bottom: 22px;
+  }
+  .dentry{ margin-bottom: 26px; padding-left: 18px; border-left: 2px solid var(--panel-edge); }
+  .dentry-top{ display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; align-items:baseline; }
+  .dentry-role{ color: var(--fog); font-weight:600; font-size: 16.5px; }
+  .dentry-dates{ font-family:'IBM Plex Mono', monospace; font-size: 11.5px; color: var(--fog-dim); white-space:nowrap; }
+  .dentry-org{ font-family:'IBM Plex Mono', monospace; font-size: 12.5px; color: var(--amber); margin-top:3px; }
+  .dentry ul{ margin: 10px 0 0; padding-left: 18px; color: var(--fog-dim); font-size: 14.5px; line-height:1.6; }
+  .dentry ul li{ margin-bottom: 5px; }
+  .stat-line{ font-family:'IBM Plex Mono', monospace; font-size: 13px; color: var(--fog-dim); margin-top: 8px; }
+  .skills-grid{ display:flex; flex-wrap:wrap; gap:10px; }
+  .skill-chip{
+    font-family:'IBM Plex Mono', monospace; font-size: 12px;
+    padding: 8px 13px; border: 1px solid var(--panel-edge); color: var(--fog-dim);
+  }
+
+  footer{
+    margin-left:34px;
+    padding: 70px 8vw 60px;
+    display:flex; flex-wrap:wrap; justify-content: space-between; gap: 30px;
+  }
+  @media (max-width:780px){ footer{ margin-left:0; } }
+  footer h2{ font-size: 34px; color: var(--fog); }
+  footer .contact-line{
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 14px;
+    margin-top: 14px;
+  }
+  footer .contact-line a{ color: var(--cyan); text-decoration:none; }
+  footer .foot-note{
+    align-self: flex-end;
+    font-family:'IBM Plex Mono', monospace;
+    font-size: 11px;
+    color: var(--fog-dim);
+    max-width: 320px;
+    line-height:1.6;
+  }
+</style>
+</head>
+<body>
+
+<div id="tape">
+  <span class="label">ALTITUDE</span>
+  <div class="rail">
+    <div class="fill" id="tapeFill"></div>
+    <svg class="marker" id="tapeMarker" viewBox="0 0 24 24" fill="currentColor"><path d="M22 16v-2l-8.5-5V3.5c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5V9L2 14v2l8.5-2.5V19L8 20.5V22l4-1 4 1v-1.5L13.5 19v-5.5L22 16z"/></svg>
+  </div>
+</div>
+
+<nav>
+  <div class="brand">DANIEL <span>ASSI</span></div>
+  <div class="navwrap">
+    <div class="navlinks">
+      <a href="#about">About</a>
+      <a href="#record">Record</a>
+      <a href="#ied">01 · IED</a>
+      <a href="#poe">02 · POE</a>
+      <a href="#ae">03 · AE</a>
+      <a href="#contact">Contact</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="horizon"></div>
+  <div class="eyebrow mono">Flight Log — Engineering Portfolio</div>
+  <h1 class="title">DANIEL<br>ASSI<span>.</span></h1>
+  <p class="hero-sub">Frisco, Texas. Incoming Aerospace Engineering student at the University of Florida, Fall 2026. This is the flight record of how I got here — three years of PLTW engineering coursework, from first CAD sketches to rocket launches and wind-tunnel data.</p>
+  <div class="hero-tags">
+    <span class="tag">Aerospace Engineering — UF, Fall 2026</span>
+    <span class="tag">PLTW Engineering Pathway</span>
+    <span class="tag">Justin Wakeland High School</span>
+  </div>
+  <div class="hero-contact">
+    <a href="mailto:assidaniel088@gmail.com">assidaniel088@gmail.com</a> &nbsp;·&nbsp; 469-957-6317
+  </div>
+</header>
+
+<section class="about" id="about">
+  <h2>About</h2>
+  <p>Hi — I'm Daniel. I grew up in Frisco, Texas, and spent high school in the engineering pathway at the CTE center, working through Project Lead The Way's Introduction to Engineering Design, Principles of Engineering, and Aerospace Engineering courses. Alongside the engineering coursework, I've stayed active in my school's artistic community.</p>
+  <p style="margin-top:16px">This site is my flight log: every course below is a leg of the same trip, in the order I flew it — from isometric sketches and cardboard chairs, to trusses and bridges, to airfoils, gliders, and rocket launches. In fall 2026, that trip continues at the University of Florida, where I'll be studying Aerospace Engineering.</p>
+</section>
+
+<!-- ================= RECORD — Education / Experience / Leadership / Skills ================= -->
+<section class="dossier" id="record">
+  <div class="dossier-head">
+    <div class="course-num display">00</div>
+    <div>
+      <h2>Flight Record</h2>
+      <div class="subtitle">Education · Experience · Leadership · Skills</div>
+    </div>
+  </div>
+
+  <div class="dgroup">
+    <div class="dlabel">Education</div>
+    <div class="dentry">
+      <div class="dentry-top">
+        <div class="dentry-role">Bachelor of Science, Aerospace Engineering</div>
+        <div class="dentry-dates">Expected 05/2030</div>
+      </div>
+      <div class="dentry-org">University of Florida</div>
+      <div class="stat-line">GPA: First-semester student</div>
+    </div>
+    <div class="dentry">
+      <div class="dentry-top">
+        <div class="dentry-role">High School Diploma</div>
+        <div class="dentry-dates">05/2026</div>
+      </div>
+      <div class="dentry-org">Wakeland High School — Frisco, TX</div>
+      <div class="stat-line">GPA: 4.0/4.0 unweighted · 5.384/6.0 weighted · Rank 7 of 576</div>
+      <ul>
+        <li>Relevant coursework: AP Calculus BC, AP Computer Science Principles, AP Computer Science A, AP Physics 1, AP Physics 2, AP Physics C: Mechanics, AP Physics C: Electricity &amp; Magnetism, PLTW Introduction to Engineering Design, PLTW Principles of Engineering, PLTW Aerospace Engineering</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="dgroup">
+    <div class="dlabel">Work Experience</div>
+    <div class="dentry">
+      <div class="dentry-top">
+        <div class="dentry-role">C3PO Intern</div>
+        <div class="dentry-dates">12/2024 – 08/2025</div>
+      </div>
+      <div class="dentry-org">Dr. Rojas Muñoz, Texas A&amp;M University</div>
+      <ul>
+        <li>Collaborated with peers and faculty mentors to research and develop immersive virtual-reality applications for education through the C3PO program.</li>
+        <li>Designed a VR crime-scene simulation enabling students to practice forensic investigation in a fully interactive environment.</li>
+        <li>Iterated through multiple development cycles of testing and rebuilding to refine user experience and technical performance.</li>
+        <li>Project selected for the SIGGRAPH 2025 Faculty-Submitted Student Work Exhibit, representing fewer than 2% of high-school submissions worldwide.</li>
+      </ul>
+    </div>
+    <div class="dentry">
+      <div class="dentry-top">
+        <div class="dentry-role">Makerspace Intern</div>
+        <div class="dentry-dates">08/2024 – 03/2025</div>
+      </div>
+      <div class="dentry-org">SciTech Discovery Center</div>
+      <ul>
+        <li>Facilitated hands-on STEM activities for children and families in a fast-paced museum environment, creating an intuitive and welcoming space for learners of all ages.</li>
+        <li>Demonstrated professionalism, adaptability, and strong collaborative skills while supporting special events, workshops, and daily museum operations.</li>
+        <li>Recognized by the Director of Education for exceptional intuition, enthusiasm, and ability to connect with guests; consistently exceeded expectations in communication, patience, and guest engagement.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="dgroup">
+    <div class="dlabel">Student Organizations &amp; Extracurricular Experience</div>
+    <div class="dentry">
+      <div class="dentry-top">
+        <div class="dentry-role">Secretary — Science National Honor Society</div>
+        <div class="dentry-dates">08/2024 – 05/2026</div>
+      </div>
+      <div class="dentry-org">Wakeland High School</div>
+      <ul>
+        <li>Organized and administered the Middle School Science Competition, expanding outreach and participation for the second consecutive year.</li>
+        <li>Promoted professional development by sharing internship opportunities with members, including placements at the SciTech Discovery Center, to encourage hands-on STEM experience.</li>
+        <li>Supported fundraising efforts that raised $1,310 for the school's Angel Tree initiative, benefiting eight children during the holiday season.</li>
+      </ul>
+    </div>
+    <div class="dentry">
+      <div class="dentry-top">
+        <div class="dentry-role">President and Founder — Multicultural Club</div>
+        <div class="dentry-dates">10/2024 – 05/2026</div>
+      </div>
+      <div class="dentry-org">Wakeland High School</div>
+      <ul>
+        <li>Established a student organization dedicated to celebrating cultural diversity and global awareness.</li>
+        <li>Led planning and execution of the first Multicultural Fair in school history, hosted in collaboration with Student Council, showcasing international traditions, food, and performances.</li>
+      </ul>
+    </div>
+    <div class="dentry">
+      <div class="dentry-top">
+        <div class="dentry-role">President — National Art Honor Society</div>
+        <div class="dentry-dates">08/2024 – 05/2026</div>
+      </div>
+      <div class="dentry-org">Wakeland High School</div>
+      <ul>
+        <li>Directed a team of student artists to organize exhibitions, community art events, and volunteer projects.</li>
+        <li>Led a cross-disciplinary initiative merging art and STEM by coordinating the creation of STEM-themed coloring books with the Science Honor Society for donation to a local hospital.</li>
+        <li>Managed communications, scheduling, and event logistics while mentoring younger members in artistic leadership.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="dgroup">
+    <div class="dlabel">Skills</div>
+    <div class="skills-grid">
+      <span class="skill-chip">Java (basic)</span>
+      <span class="skill-chip">Python (basic)</span>
+      <span class="skill-chip">AutoCAD — 2D/3D design &amp; visualization</span>
+      <span class="skill-chip">NOCTI Engineering Technology Foundations Certificate</span>
+      <span class="skill-chip">English</span>
+      <span class="skill-chip">Spanish</span>
+      <span class="skill-chip">Arabic</span>
+      <span class="skill-chip">Team Collaboration</span>
+      <span class="skill-chip">Communication</span>
+      <span class="skill-chip">Leadership</span>
+      <span class="skill-chip">Adaptability</span>
+      <span class="skill-chip">Creativity &amp; Innovation</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COURSE 01 — IED ================= -->
+<section class="course" id="ied">
+  <div class="course-head">
+    <div class="course-num display">01</div>
+    <div class="course-titles">
+      <h2>Introduction to Engineering Design</h2>
+      <div class="subtitle">PLTW IED — Mr. Sculthorp, 1A, CTEC — 2022–2023</div>
+    </div>
+  </div>
+  <p class="course-intro">IED follows the shape of a college intro course: it teaches new ways to look at inventions and design, the use of 3D modeling software, and the engineering design process — how to problem-solve and innovate. This section holds everything I made in IED across the fall and spring semesters of the 2022–2023 school year.</p>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Inventor · Multiviews · Solo</div>
+      <h3>Puzzle Cube Assignment</h3>
+      <div class="block"><span class="k">Objective</span><p>A children's toy company asked for a 2.25″ × 2.25″ puzzle cube built from 5 unique parts that assemble into one cube, with 2D multiview drawings included.</p></div>
+      <div class="block"><span class="k">What I learned</span><p>How to create multiviews for 3D objects and use Inventor more efficiently — it also sharpened my isometric sketching.</p></div>
+      <div class="block"><span class="k">Reflection</span><p>I was quite proud of this one — it's something you could genuinely find in a store. I was able to create a unique combination on a toy that's usually pretty generic.</p></div>
+      <div class="attachments">
+        <span class="chip">📄 IsometricsAndMultiviews.pdf</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Inventor · CAD · Solo</div>
+      <h3>Isoshapes Assignment</h3>
+      <div class="block"><span class="k">Details</span><p>Given a set of dimensions and shapes to build in Inventor, I first sketched them on paper, then built them in the software.</p></div>
+      <div class="block"><span class="k">What I learned</span><p>Different methods for building shapes in Inventor, and how to translate a paper design into a digital 3D model.</p></div>
+      <div class="block"><span class="k">What I need to work on</span><p>Using Inventor's full function set to build a wider variety of the objects I sketch on paper.</p></div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Inventor · Reverse Engineering · Solo</div>
+      <h3>Reverse Engineering — Coffee Maker</h3>
+      <div class="block"><span class="k">Details</span><p>Given a finished coffee maker, we broke it into its individual parts and built 3D models of each component.</p></div>
+      <div class="block"><span class="k">What I learned</span><p>How to break a finished product into the components that build it — and how to document that breakdown through reverse engineering.</p></div>
+      <div class="block"><span class="k">What I need to work on</span><p>The functions for modeling finer, more rounded or organic details — an area I didn't have much experience with yet.</p></div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Inventor · Mechanism Design · Solo</div>
+      <h3>Automata</h3>
+      <div class="block"><span class="k">Details</span><p>Design a machine that uses an initial force to drive a set of CAMs, which push lever-like arms up — and those arms push the CAMs back down, creating a near-infinite loop of motion.</p></div>
+      <div class="block"><span class="k">What I learned</span><p>How to make objects interact with each other in Inventor through transitions, to create real movement.</p></div>
+      <div class="block"><span class="k">What I need to work on</span><p>Using planes for more accurate dimensioning and placement.</p></div>
+      <div class="attachments">
+        <span class="chip">🎬 Automata.mp4</span>
+        <span class="chip">📄 FinalAutomata.pdf</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Cardboard fabrication · Constraints · Solo</div>
+      <h3>Chair Project</h3>
+      <div class="block"><span class="k">Details</span><p>The year-end project: build a chair entirely out of cardboard that holds real weight without weighing much itself, meeting a set of profile-spacing constraints.</p></div>
+      <div class="block"><span class="k">What I learned</span><p>The actual building process in the physical world, and how to apply dimensions to a real, physical build.</p></div>
+      <div class="block"><span class="k">What I need to work on</span><p>Dimensioning angles and applying them accurately in real life.</p></div>
+      <div class="attachments">
+        <span class="chip">📄 Chair (2).pdf</span>
+        <span class="chip">📄 Chair Mockup-1.pdf</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COURSE 02 — POE ================= -->
+<section class="course" id="poe">
+  <div class="course-head">
+    <div class="course-num display">02</div>
+    <div class="course-titles">
+      <h2>Principles of Engineering</h2>
+      <div class="subtitle">PLTW POE — Period 4A — Justin Wakeland High School</div>
+    </div>
+  </div>
+  <p class="course-intro">POE moved from CAD-only work into mechanisms, circuits, structures, and control systems — mostly in teams, with an emphasis on calculation matching real-world testing.</p>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Interview · Career Research · Interviewer: Daniel Mustapha Assi</div>
+      <h3>Professional Engineering Fields Interview</h3>
+      <p class="people">Interviewee: Razan Afghani</p>
+      <div class="block"><span class="k">Objective</span><p>Interview someone in an engineering-related career to understand the layout of engineering fields and the work involved.</p></div>
+      <div class="block"><span class="k">What surprised me most</span><p>How much overlap there was between the engineering world and my own school life — especially the project-based workload.</p></div>
+      <div class="block"><span class="k">Most important takeaway</span><p>The real flexibility that exists within an engineering work schedule.</p></div>
+      <div class="block"><span class="k">Effect on my career outlook</span><p>It made engineering feel more familiar — I got insight into how tasks get committed to and completed, and into the schedule flexibility that comes from project-based work. Overall it left me more connected to, and content with, my career choice.</p></div>
+      <div class="attachments">
+        <span class="chip">📄 Engineering Interview Project.pdf</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Mechanical Systems · Group</div>
+      <h3>1.1.6 Compound Machine Design</h3>
+      <p class="people">Daniel Assi, Ryleigh Marshall, Maria Gongora Franco (Regina), Claire Garrett</p>
+      <div class="block"><span class="k">Objective</span><p>Combine compound machines (gear train, lever, wheel and axle, pulley, inclined plane, screw) to move an object 5 inches vertically, with total mechanical advantage between 5 and 15, while moving one kilogram of weight — calculating each simple machine's mechanical advantage and multiplying them together.</p></div>
+      <div class="block"><span class="k">Design process</span><p>We split roles: one person calculating, one building/assembling, and two sketching designs — working from a prototype, then adjusting the calculations to match.</p></div>
+      <div class="block"><span class="k">Reflection</span><p>I was genuinely surprised by how satisfying it was to develop a compound machine — taking base materials that did nothing individually and watching them perform the required task once joined together.</p></div>
+      <div class="attachments">
+        <span class="chip">📄 Part 1: Design Process.pdf</span>
+        <span class="chip">📄 Part 3: Collaboration.pdf</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Circuits · Solo</div>
+      <h3>Breadboarding Activity</h3>
+      <div class="block"><span class="k">Objective</span><p>Understand parallel, series, and combination circuits, and how to identify each on a breadboard.</p></div>
+      <div class="block"><span class="k">Reflection</span><p>I still need to work on combination circuits — I don't fully understand the necessity of them yet.</p></div>
+      <div class="attachments">
+        <span class="chip">📄 Copy of POE-Breadboarding-2023.pdf</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Prebuilt Systems · Group</div>
+      <h3>Hydrogen Fuel Cell Car</h3>
+      <p class="people">Daniel Assi, Maria Gongora Franco (Regina), Ryleigh Marshall, Claire Garrett</p>
+      <div class="block"><span class="k">Objective</span><p>Use prebuilt parts to power a water car that extracts hydrogen from water to create motion.</p></div>
+      <div class="block"><span class="k">Reflection</span><p>I need to work on understanding how each of the prebuilt parts comes together to produce the machine's motion.</p></div>
+      <div class="attachments">
+        <span class="chip">🎬 IMG_6137.mov</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Thermodynamics · Group</div>
+      <h3>Renewable Insulation Panel</h3>
+      <p class="people">Daniel Assi, Maria Gongora Franco (Regina), Ryleigh Marshall, Claire Garrett</p>
+      <div class="block"><span class="k">Objective</span><p>Use cheap, common household items to build an insulating panel for a box, to retain heat or cold.</p></div>
+      <div class="block"><span class="k">Design process</span><p>Finding a material that insulates well, then assembling the panel as a team.</p></div>
+      <div class="block"><span class="k">Reflection</span><p>I did well on the actual calculations, but felt somewhat lost with the range of unknown variables in thermodynamics — there are a lot of possibilities to calculate for.</p></div>
+      <div class="attachments">
+        <span class="chip">📄 Submission — Renewable Insulation.pdf</span>
+        <span class="chip">📊 Data Collection & Analysis — Sheet1.pdf</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Structures · MDSolids · Group</div>
+      <h3>Truss Design Activity</h3>
+      <p class="people">Daniel Assi, Maria Gongora Franco (Regina)</p>
+      <div class="block"><span class="k">Objective</span><p>Design a truss from a premade schematic, build a physical model, test it to failure on a hydraulic press, and use the maximum load to back-calculate the truss.</p></div>
+      <div class="block"><span class="k">Design process</span><p>Cut wood pieces to the schematic, glue them into joints, and send the finished truss to be compressed.</p></div>
+      <div class="block"><span class="k">Learning target</span><p>Building structurally stable jointed members that withstand more force while keeping their shape, and calculating trusses accurately.</p></div>
+      <div class="block"><span class="k">Reflection</span><p>My calculations matched the MDSolids projections well, but I could have been more careful cutting and aligning the wood joints — with more patience, my truss could have withstood far more force.</p></div>
+      <div class="attachments">
+        <a class="chip link" href="https://docs.google.com/presentation/d/1p-ZOoCc_4bkRlCfWK_LCET4y580NUIcu1wVqt2mmxqQ/present" target="_blank" rel="noopener">▶ Construction Project Proposal — slides</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Structures · Bridge Design</div>
+      <h3>2.4.1 Structural Design</h3>
+      <div class="block"><span class="k">Learning target</span><p>Apply the skills from Lessons 2.1–2.3 to an open-ended structures problem centered on effective bridge design.</p></div>
+      <div class="block"><span class="k">Reflection</span><p>I aimed for general symmetry in the bridge build — it was stable and met the price range, both signs of success, and I'm glad I got there without making the final design ugly.</p></div>
+      <div class="block"><span class="k">What I could have done better</span><p>My initial implementations took a long time to get a running design in the software, mostly from a shaky grasp of compression and tension in real-world application. I improved through the final design, but could have gotten there faster.</p></div>
+      <div class="attachments">
+        <a class="chip link" href="https://docs.google.com/presentation/d/11lDZtWZ_mbbwpf1yKpZ8MMnNtnDT7pPaKVXTr7gadUc/present" target="_blank" rel="noopener">▶ 2.4.1 Structural Design — slides</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Structures · Budget Constraints · Solo</div>
+      <h3>Structural Design Bridge Builder</h3>
+      <div class="block"><span class="k">Objective</span><p>Build a bridge under $400,000 that meets all constraints, without using any templates or samples, applying trusses and materials knowledge from scratch.</p></div>
+      <div class="block"><span class="k">Design process</span><p>I started by experimenting with the software — testing designs and pricing. I landed on two candidate designs, both under $400,000. My first design failed to run due to reduced stability, so I moved to my second design, which hit a symmetrical aesthetic and stayed within budget.</p></div>
+      <div class="attachments">
+        <span class="chip">📄 StressStrainCalculations - Modified.pdf</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Materials Science · Excel · Solo</div>
+      <h3>Stress/Strain Calculations + Graph</h3>
+      <div class="block"><span class="k">Objective</span><p>Interpret stress-strain graphs and use them to calculate related equations.</p></div>
+      <div class="block"><span class="k">Design process</span><p>Given the raw data, I plugged the values into equations in Excel to solve for the desired results.</p></div>
+      <div class="block"><span class="k">Reflection</span><p>I applied the equations well and didn't get lost in the process — I was able to match graphs to their corresponding equations.</p></div>
+      <div class="block"><span class="k">What I could have done better</span><p>My grasp of the math was solid, but I'm still unfamiliar with several of Excel's functions.</p></div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">VEX Code · Automation</div>
+      <h3>Machine Control Design</h3>
+      <div class="block"><span class="k">Learning target</span><p>Build a more complex machine and learn to incorporate programming so it serves a technical purpose — using VEX code functions, in a group-work setting closer to a professional environment.</p></div>
+      <div class="block"><span class="k">Reflection</span><p>I facilitated well between group members and stayed attentive to detail, and I wrote working code that was simple and easy to understand.</p></div>
+      <div class="block"><span class="k">What I could have done better</span><p>I held back too long before pushing my own ideas forward, even though they ended up working. Going forward, I want to be more assertive and communicate instead of second-guessing myself.</p></div>
+      <div class="attachments">
+        <a class="chip link" href="https://docs.google.com/presentation/d/1wQaUoDlK1lKfzZAW7Qf02URL2SWp0NYfLrzUO2dBKZQ/present" target="_blank" rel="noopener">▶ Machine Control Design — slides</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">VEX Code · Sensors · Group</div>
+      <h3>3.1.7 Machine Control Project</h3>
+      <p class="people">Daniel Assi, Maria Gongora-Franco (Regina), Claire Garrett, Ryleigh Marshall</p>
+      <div class="block"><span class="k">Objective</span><p>Build a machine that dispenses a chocolate chip onto a cookie, then stores the finished cookie elsewhere.</p></div>
+      <div class="block"><span class="k">Design process</span><p>A conveyor belt moved the cookie to a distance sensor, which stopped it beneath an elevated platform. A motor moved the platform holding a chocolate chip, letting inertia drop the chip onto the cookie — then the belt carried the cookie down a ramp for storage before pulling in the next one.</p></div>
+      <div class="attachments">
+        <span class="chip">🎬 IMG_7753.MOV</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= COURSE 03 — AE ================= -->
+<section class="course" id="ae">
+  <div class="course-head">
+    <div class="course-num display">03</div>
+    <div class="course-titles">
+      <h2>Aerospace Engineering</h2>
+      <div class="subtitle">PLTW AE 3A — Justin Wakeland High School</div>
+    </div>
+  </div>
+  <p class="course-intro">The final leg of the pathway — aerodynamics, propulsion, navigation, materials, and human factors, tested in simulation, in the wind tunnel, and in live rocket launches.</p>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Aviation History · Research · Group</div>
+      <h3>Evolution of Flight Project: Radar</h3>
+      <p class="people">Daniel Assi &amp; Joshua Maier</p>
+      <div class="block"><span class="k">Objective</span><p>Trace the evolution of radar technology and its impact on aviation history, from early experimental stages to its pivotal role in flight safety and navigation.</p></div>
+      <div class="block"><span class="k">Process</span><p>We researched radar's history, identified major milestones, gathered sources from articles and video, built a timeline of the technology's development, and presented on how it improved flight safety and navigation.</p></div>
+      <div class="block"><span class="k">Reflection</span><p>This project gave me a deeper appreciation for radar's impact on aviation — it revolutionized navigation and safety while highlighting how technological innovation and the evolution of flight are fused together. It underscored radar's role in the efficiency and reliability of air travel today.</p></div>
+      </div>
+      <div class="attachments">
+        <a class="chip link" href="https://docs.google.com/presentation/d/e/2PACX-1vSjeqXX1QxXaOyLWeW-qSS_NOsXU4MZJTs5Jdihsjt9iA-s3LoN1E65PJk7BUmmHB4PskO0rEucQq-Z/pub?start=true&loop=true&delayms=5000" target="_blank" rel="noopener">▶ Evolution of Flight Project: Radar — slides</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Aerodynamics · Simulation · Solo</div>
+      <h3>Airfoil Simulation Assignment</h3>
+      <div class="block"><span class="k">Objective</span><p>Explore how different airfoil shapes affect coefficients of lift and drag, and build intuition for their aerodynamic performance.</p></div>
+      <div class="block"><span class="k">Process</span><p>Using simulation software, I tested various airfoil designs across different angles of attack and recorded lift and drag performance. I applied the lift and drag equations to the simulation data, and compared the results against our in-class wind tunnel experiments to see how digital simulation lines up with real-world testing.</p></div>
+      <div class="block"><span class="k">Reflection</span><p>For an ideal airfoil, I'd balance speed and lift. High-camber airfoils generate more lift but perform better at lower speeds; a moderate camber, like a flat-bottom airfoil, gives a good mix of lift and speed. A medium-sized, moderately cambered airfoil with a thinner profile would give efficient performance while still maximizing speed.</p></div>
+      <div class="filmstrip">
+        <img src="https://lh3.googleusercontent.com/sitesv/AG8ngQUxz58Ouze3YVI0_7n0oqWQ0mimwYFatvQmS0ONtvul1lxxy5H8pmfctoHyI85m3MgFvmmQ8NU7nJrTzc2UDAb8Lr2wEcNqylL7D9TcDVVUmipRO8i9KoYpn72BlO2b_iOqnA1qJIPUlym2N7dcxz8198i9LlM_WsLvTILe57ulVJ6fAH0qgBRYXkUbuOM=w1280" alt="Airfoil simulation results">
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Aerodynamics · Wind Tunnel · Solo</div>
+      <h3>Wind Tunnel Testing</h3>
+      <div class="block"><span class="k">Objective</span><p>Investigate how different airfoil designs affect lift and drag using both simulation software and physical wind tunnel testing.</p></div>
+      <div class="block"><span class="k">Process</span><p>I selected various airfoil shapes to test in a simulation application at different angles of attack, calculating lift and drag coefficients with standard aerodynamic equations, then compared those results against data from the classroom wind tunnel.</p></div>
+      <div class="block"><span class="k">Reflection</span><p>I learned to test and analyze airfoil performance both virtually and physically, and grew more confident applying aerodynamic formulas and interpreting simulation data. The software was unfamiliar at first, but I adapted quickly. For an ideal airfoil, I'd aim for a flat-bottom or medium-camber shape — good lift without sacrificing too much speed across a range of flight conditions.</p></div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Flight Vehicle Design · Aery · Group</div>
+      <h3>Glider Project</h3>
+      <p class="people">Daniel Assi &amp; Joshua Maier</p>
+      <div class="block"><span class="k">Objective</span><p>Design, build, and test a functioning glider within given constraints for materials, dimensions, and performance.</p></div>
+      <div class="block"><span class="k">Process</span><p>We brainstormed and sketched designs against the assignment guidelines, modeled the glider virtually in Aery and analyzed projected performance, then built it from lightweight materials with a focus on precision and balance. Multiple test flights let us evaluate performance and adjust — collaboration mattered most during detailed assembly and troubleshooting.</p></div>
+      <div class="block"><span class="k">Reflection</span><p>I was initially hesitant with the unfamiliar software and materials, but gained confidence in Aery and produced a strong design. Building the glider was harder than expected, especially working with wood, but the process built both technical and teamwork skills. Our glider performed reasonably well, and I came away with real experience in both digital design and hands-on construction.</p></div>
+      <div class="attachments">
+        <a class="chip link" href="https://docs.google.com/presentation/d/e/2PACX-1vSUV62eqVt8pnj3m7aINV2hMaVu4ka_4q820PK7-lhT2heo2mjJ7u9AvvjneMfb5Z-bwnH5ismHW_-b/pub?start=true&loop=true&delayms=5000" target="_blank" rel="noopener">▶ Glider Project — slides</a>
+      </div>
+      <div class="filmstrip">
+        <img src="https://lh3.googleusercontent.com/sitesv/AG8ngQU3gbIrooVoWx6cnU2Gn4a6p4z8zff48U5gKw4W6Kzd8zueUA26AgRsK4JmaF0c0nLA_ZMWKJDp9fz3I3QK_4i5siKzjkUp65dX9ib-RVRowV04cqQymvXgD8PSwnOAYnUa807wQW0qswO1uw3j10m-i_FNCWBdtbnSYNjHkG3WHNyU6ZkyuAOS1IEPn4IgFUBbac_BmATecbtBnB9j2ZdOZ1j_fat8nSTPHZdZtzc=w1280" alt="Glider project photo 1">
+        <img src="https://lh3.googleusercontent.com/sitesv/AG8ngQVwnHrQFDiuZ5oY4gaI4JJAsPUAG8jUAvFSoIcIkvB6eWuGwloHVvj3mYwPYHyrz6wsz-nOZlyIMVFdr0qxk0rf6yGkMxVf_FzmEVryHjrtJ2sG7NycTFAK45txNt_Imnhkt7PZrVBwbWHAmff6AWbmSQe3glzCda81gJaocEkQAoJqBUMlV6kBed7Synn5EGaCxEngLfzEU3aNkXuGsMe6TKj_qY9vw-nWsRq4xxc=w1280" alt="Glider project photo 2">
+        <img src="https://lh3.googleusercontent.com/sitesv/AG8ngQWFcWEvCO2oi_m7toJMVolK4ua_BTIrrgtFn3K-BZVNJ-gLB6rZAJHuZw_EYAgcigag-OaCl6U_Y5JEjfjRdNae1QnZU8m1DttSMRzjCE0pMoWhTC39YVmFgTgUodF2k0YThiWxSim3ZBjRfMk-XPQ6rUPhnpcB3uwq64PvZReHB2DwZLEo8eY_RgPXLpUP4sxxGiOwBmP2pgzcKlYdlrIDEGG2CjtPh37Ro1IY-l4=w1280" alt="Glider project photo 3">
+        <img src="https://lh3.googleusercontent.com/sitesv/AG8ngQVYADlqb0uaTtTQ9Axcy8Lev95aakWrEhexR11NizczY1QgylBGNuXKOKvuDVb1XDU3p7Tas9VOtxDDl0Il35pXmTpIDCVvWxVJmr6RSgINBECUTzFRulJH3Te113p1RYjgDkP80iD750WkxLmnJY_s7_TdmhhGpnLM511UcdnXD55ZxwTLc-MA8khF1opTAv2hfhaPlaX6bY-KjvqzgapT1DtKmNfa3jVqpq7sGF8=w1280" alt="Glider project photo 4">
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Navigation · Flight Planning · Solo</div>
+      <h3>GPS Navigation and Route Planning Assignment</h3>
+      <div class="block"><span class="k">Objective</span><p>Understand how GPS systems support aviation navigation and route planning by simulating realistic flight paths and identifying key waypoints and navigation data.</p></div>
+      <div class="block"><span class="k">Process</span><p>Starting from a chosen start and end airport, I used aviation tools and software to chart a route considering waypoints, airways, and navigational aids — working with real aviation charts and GPS data, and paying attention to headings, altitudes, and overall route structure to match standard aviation practice.</p></div>
+      <div class="block"><span class="k">Reflection</span><p>This assignment showed me how detailed real-world flight planning actually is, and gave me a real appreciation for GPS's role in accurate, reliable navigation. Reading aviation charts felt intimidating at first, but it got easier with practice, and it improved my ability to think like a pilot working through realistic flight scenarios.</p></div>
+      <div class="filmstrip">
+        <img src="https://lh3.googleusercontent.com/sitesv/AG8ngQWUiP4Vyk4r9P28JKI42thI79wrLGzThYsEGb5bhZ3rz2BVHjW39e80-qgIuBSWOtyaM6uFll6JvQ6YRQ6OyHlr-VEFPcTluPrcZ4lr2dBLN0N38pO0tvVFNqGD0dJngTMoZ9-N2zDNoICQfAJDKRYeDkxCxXR1bY8zLdZ4pBTSkcTNTu_wohQ8G5b4_mclDeN67PhJQpuYKrsIjwTiqoydfReDQfaJKVx6RsQ-jjY=w1280" alt="GPS navigation route planning">
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Materials · Fabrication · Testing · Solo</div>
+      <h3>Composite Manufacturing and Testing</h3>
+      <div class="block"><span class="k">Objective</span><p>Learn the basics of composite material manufacturing, and test the strength and performance of different composite samples through hands-on fabrication and analysis.</p></div>
+      <div class="block"><span class="k">Process</span><p>We studied composite material properties and their aerospace applications, then fabricated our own samples with fiberglass and resin — careful layering, measuring, and curing — before strength-testing each sample and comparing results across layups and fiber orientations.</p></div>
+      <div class="block"><span class="k">Reflection</span><p>This project drove home the importance of precision and consistency in material fabrication. Resin and fiberglass felt unfamiliar and messy at first, but I learned to handle them properly, and the strength testing showed how small construction changes significantly affect performance. It gave me real hands-on insight into materials used in actual aerospace structures.</p></div>
+      <div class="attachments">
+        <span class="chip">📄 Aerospace Materials.pdf</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Propulsion · OpenRocket · Flight Test · Group</div>
+      <h3>Rocket Project</h3>
+      <p class="people">Daniel Assi &amp; Arnavi Jain</p>
+      <div class="block"><span class="k">Objective</span><p>Design and simulate a model rocket in OpenRocket for A8-3, B6-4, and C6-5 engines, then build and live-launch it to compare simulated performance against real-world results.</p></div>
+      <div class="block"><span class="k">Process</span><p>We researched each engine's specifications and used OpenRocket to design a rocket that would perform well across all three, generating estimates for height, thrust, and flight duration. We then built the rocket — accounting carefully for stability and weight distribution — launched it on each engine type, recorded flight data, and compiled a report comparing it against our simulations.</p></div>
+      <div class="block"><span class="k">Reflection</span><p>Working with a partner was initially challenging given our different working styles, which taught me the value of setting clear roles and expectations up front. Hands-on construction was tougher than expected, especially with fast-drying glue — but watching the rocket launch successfully made it worthwhile. For future group projects, I want to prioritize communication and collaboration to improve efficiency.</p></div>
+      <div class="attachments">
+        <a class="chip link" href="https://docs.google.com/presentation/d/e/2PACX-1vQTW46jbVt2yvYiA6oR5zBbvm2UXsC5aUbhQdY6Uwpo1_3-oIQXEfXBG0gNhiWwlVuIgpymFOOZ4pa9/pub?start=true&loop=true&delayms=5000" target="_blank" rel="noopener">▶ Rocket Performance Analysis &amp; Comparison Report — slides</a>
+      </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Propulsion Research · Group</div>
+      <h3>Space Propulsion Presentation</h3>
+      <p class="people">Daniel Assi &amp; Dhanush Murukuti</p>
+      <div class="block"><span class="k">Objective</span><p>Research and present on space propulsion systems using coal and gas as fuel sources — feasibility, efficiency, and historical or theoretical relevance to aerospace.</p></div>
+      <div class="block"><span class="k">Process</span><p>We split up research on how coal and gas have been used or considered in propulsion systems, comparing energy outputs, environmental impacts, and practicality for space travel, then built a presentation explaining the science and analyzing why they're rarely used in modern propulsion — backed with supporting data and examples.</p></div>
+      <div class="block"><span class="k">Reflection</span><p>This project made clear how critical fuel choice is in space exploration, and how outdated or inefficient fuels like coal and gas present major limitations. I learned more about the progression toward sustainable, powerful fuel sources like liquid hydrogen or electric propulsion — and improved my ability to communicate technical topics clearly as a team.</p></div>
+      <div class="attachments">
+        <a class="chip link" href="https://docs.google.com/presentation/d/e/2PACX-1vRTSmg5Z7G2mPFpoOFQh_gGovUK4p7T-ftOX1bXak9t7k6gM-2bobTUI7fKUyLI1fM609LS-qMk1R7E/pub?start=true&loop=true&delayms=5000" target="_blank" rel="noopener">▶ Space Propulsion — slides</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="log">
+    <div class="log-inner">
+      <div class="log-meta">Human Factors · Research · Group</div>
+      <h3>Effects of Microgravity on the Human Body Presentation</h3>
+      <p class="people">Daniel Assi &amp; Zayna Yusup</p>
+      <div class="block"><span class="k">Objective</span><p>Research and present on the effects of microgravity on the human body, with a focus on the cardiovascular system in space.</p></div>
+      <div class="block"><span class="k">Process</span><p>We split research across the heart, blood vessels, and circulation in microgravity, gathering how microgravity affects heart function, blood pressure, and overall circulation, then built a presentation with visual aids explaining how microgravity affects cardiovascular health and how astronauts adapt during space missions.</p></div>
+      <div class="block"><span class="k">Reflection</span><p>Looking back, I'd have spent more time preparing for the presentation itself. I usually outline my thoughts ahead of time, but since I wasn't very familiar with microgravity's cardiovascular effects, I struggled to expand on the slide content live. Focusing more on deep preparation would have let me present with more confidence.</p></div>
+      <div class="attachments">
+        <a class="chip link" href="https://docs.google.com/presentation/d/e/2PACX-1vRfLLa4H6d_oCCKzTUPKzoG9YPcmqKCf_eLfirf3pGxY59nvUloXo4naIKe18hJ0KEjkEEd9myvFst-/pub?start=true&loop=false&delayms=3000" target="_blank" rel="noopener">▶ Cardiovascular System — slides</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer id="contact">
+  <div>
+    <h2>Get in touch</h2>
+    <div class="contact-line"><a href="mailto:assidaniel088@gmail.com">assidaniel088@gmail.com</a></div>
+    <div class="contact-line">469-957-6317</div>
+    <div class="contact-line">Frisco, Texas → Gainesville, Florida (Fall 2026)</div>
+  </div>
+  <div class="foot-note">Flight log of Daniel Assi's PLTW engineering coursework at Justin Wakeland High School, carried forward into Aerospace Engineering at the University of Florida.</div>
+</footer>
+
+<script>
+  const fill = document.getElementById('tapeFill');
+  const marker = document.getElementById('tapeMarker');
+  function updateTape(){
+    const doc = document.documentElement;
+    const scrollTop = doc.scrollTop || document.body.scrollTop;
+    const scrollHeight = (doc.scrollHeight || document.body.scrollHeight) - doc.clientHeight;
+    const pct = scrollHeight > 0 ? Math.min(100, Math.max(0,(scrollTop/scrollHeight)*100)) : 0;
+    fill.style.height = pct + '%';
+    marker.style.top = pct + '%';
+  }
+  document.addEventListener('scroll', updateTape, { passive:true });
+  window.addEventListener('resize', updateTape);
+  updateTape();
+</script>
+
+</body>
+</html>
